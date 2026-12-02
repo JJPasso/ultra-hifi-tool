@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.spotify.com https://accounts.spotify.com; img-src 'self' data: https://i.ytimg.com https://i.scdn.co https://*.sndcdn.com; media-src 'self' https://p.scdn.co;" />
+  <title>DJ Mixer Pro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">DJ MIXER <span class="logo-accent">PRO</span></div>
+      <div class="header-center">
+        <div class="master-section">
+          <span class="label">MASTER</span>
+          <input type="range" id="master-volume" class="slider-h" min="0" max="1" step="0.01" value="0.85" />
+          <canvas id="vu-master" class="vu-canvas-h" width="160" height="12"></canvas>
+        </div>
+      </div>
+      <div class="midi-status" id="midi-status">
+        <span class="midi-dot"></span>
+        <span class="midi-label">MIDI</span>
+      </div>
+    </header>
+
+    <!-- ==================== RHYTHM WAVES (shared top, stacked) ==================== -->
+    <section class="rhythm-waves">
+      <!-- Waveform mode selector (shared) -->
+      <div class="wf-mode-bar">
+        <button class="wf-mode-btn active" data-deck="a" data-mode="colors">Colors</button>
+        <button class="wf-mode-btn" data-deck="a" data-mode="beats">Beats</button>
+        <button class="wf-mode-btn" data-deck="a" data-mode="shapes">Shapes</button>
+        <span class="wf-sep">|</span>
+        <select class="wf-color-sel" data-deck="a">
+          <option value="perDeck">Per Deck</option>
+          <option value="monochrome">Mono</option>
+          <option value="neutral">Neutral</option>
+          <option value="ultraBlue">Ultra-Blue</option>
+          <option value="infraRed">Infra-Red</option>
+        </select>
+        <label class="wf-grid-label"><input type="checkbox" class="wf-grid-cb" data-deck="a" checked /> Grid</label>
+      </div>
+      <!-- Deck A detail -->
+      <div class="waveform-detail-wrap detail-a">
+        <canvas id="waveform-detail-a" class="waveform-detail-canvas"></canvas>
+      </div>
+      <!-- Deck B detail (directly below for visual alignment) -->
+      <div class="waveform-detail-wrap detail-b">
+        <canvas id="waveform-detail-b" class="waveform-detail-canvas"></canvas>
+      </div>
+      <!-- Shared center position marker -->
+      <div class="shared-playhead"></div>
+    </section>
+
+    <!-- Main Layout -->
+    <main class="mixer">
+
+      <!-- ==================== DECK A ==================== -->
+      <section class="deck" id="deck-a">
+        <div class="deck-top">
+          <!-- Row 1: Deck indicator + Track info + BPM/Key + Time -->
+          <div class="deck-info-row">
+            <div class="deck-indicator di-a">A</div>
+            <img id="artwork-a" class="deck-artwork" src="" alt="" />
+            <div class="track-info">
+              <span class="track-title" id="track-name-a">Cargar pista...</span>
+              <span class="track-artist" id="track-artist-a"></span>
+            </div>
+            <div class="tempo-key-box">
+              <div class="tempo-display">
+                <span class="bpm-val" id="bpm-a">---.-</span>
+                <span class="bpm-unit">BPM</span>
+              </div>
+              <div class="key-display">
+                <button class="key-arrow" id="key-down-a">◀</button>
+                <span class="key-val" id="key-a">--</span>
+                <span class="key-camelot" id="camelot-a"></span>
+                <button class="key-arrow" id="key-up-a">▶</button>
+                <button class="btn-key-match" id="key-match-a" title="Match key to other deck">KEY</button>
+              </div>
+            </div>
+            <div class="time-box">
+              <span class="time-elapsed" id="time-a">0:00</span>
+              <div class="time-divider"></div>
+              <span class="time-remain" id="remain-a">-0:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Waveform general (overview) -->
+        <div class="waveform-wrap" id="waveform-wrap-a">
+          <canvas id="waveform-a" class="waveform-canvas"></canvas>
+          <div class="playhead" id="playhead-a"></div>
+        </div>
+
+        <!-- Controles -->
+        <div class="deck-controls">
+          <!-- Jog Wheel -->
+          <div class="jog-area">
+            <div class="jog-wheel" id="jog-a">
+              <div class="jog-ring"></div>
+              <div class="jog-dot"></div>
+              <div class="jog-center">JOG</div>
+            </div>
+          </div>
+
+          <!-- Botones de transporte -->
+          <div class="transport">
+            <button class="btn btn-load" id="load-a">LOAD</button>
+            <button class="btn btn-cue" id="cue-a">CUE</button>
+            <button class="btn btn-play" id="play-a">
+              <span class="play-icon" id="play-icon-a">▶</span>
+            </button>
+            <button class="btn btn-sync" id="sync-a" title="Beat + Harmonic Sync">SYNC</button>
+          </div>
+          <span class="pad-mode-label" id="pad-mode-a">HOT CUE</span>
+
+          <!-- Loop Panel -->
+          <div class="loop-panel">
+            <div class="loop-top-row">
+              <button class="btn btn-loop-io" id="loop-in-a">IN</button>
+              <button class="btn btn-loop-half" id="loop-half-a">◀</button>
+              <button class="btn btn-loop-toggle" id="loop-toggle-a">
+                <span class="loop-size" id="loop-size-a">4</span>
+              </button>
+              <button class="btn btn-loop-double" id="loop-double-a">▶</button>
+              <button class="btn btn-loop-io" id="loop-out-a">OUT</button>
+            </div>
+            <div class="loop-progress-bar" id="loop-bar-a"><div class="loop-progress-fill" id="loop-fill-a"></div></div>
+            <div class="loop-direct-row">
+              <button class="btn btn-loop-d" data-deck="a" data-beats="0.25">1/4</button>
+              <button class="btn btn-loop-d" data-deck="a" data-beats="0.5">1/2</button>
+              <button class="btn btn-loop-d" data-deck="a" data-beats="1">1</button>
+              <button class="btn btn-loop-d" data-deck="a" data-beats="2">2</button>
+              <button class="btn btn-loop-d" data-deck="a" data-beats="4">4</button>
+              <button class="btn btn-loop-d" data-deck="a" data-beats="8">8</button>
+              <button class="btn btn-loop-d" data-deck="a" data-beats="16">16</button>
+            </div>
+            <button class="btn btn-loop-roll" id="loop-roll-a">ROLL</button>
+          </div>
+
+          <!-- Pitch -->
+          <div class="pitch-area">
+            <span class="label">TEMPO</span>
+            <input type="range" id="pitch-a" class="slider-v" min="-8" max="8" step="0.1" value="0" />
+            <span class="pitch-val" id="pitch-val-a">0.0%</span>
+          </div>
+        </div>
+
+        <!-- (Volume moved to center mixer) -->
+      </section>
+
+      <!-- ==================== CENTER MIXER (Virtual DJ layout) ==================== -->
+      <section class="center">
+
+        <div class="mixer-body">
+
+          <!-- ── LEFT: EQ Deck A ── -->
+          <div class="eq-side">
+            <div class="eq-knob-row">
+              <canvas id="knob-hi-a" class="rotary-knob" width="40" height="40"></canvas>
+              <span class="eq-label">HIGH</span>
+            </div>
+            <div class="eq-knob-row">
+              <canvas id="knob-mid-a" class="rotary-knob" width="40" height="40"></canvas>
+              <span class="eq-label">MID</span>
+            </div>
+            <div class="eq-knob-row">
+              <canvas id="knob-low-a" class="rotary-knob" width="40" height="40"></canvas>
+              <span class="eq-label">LOW</span>
+            </div>
+            <div class="eq-knob-row">
+              <canvas id="knob-filter-a" class="rotary-knob" width="40" height="40"></canvas>
+              <select id="fx-sel-a" class="fx-sel-mini">
+                <option value="none">FILTER</option>
+                <option value="echo">ECHO</option>
+                <option value="reverb">REVERB</option>
+                <option value="flanger">FLANGER</option>
+                <option value="phaser">PHASER</option>
+                <option value="delay">DELAY</option>
+                <option value="bitcrusher">CRUSH</option>
+              </select>
+            </div>
+            <!-- Kill buttons row -->
+            <div class="kill-row">
+              <button class="btn btn-kill" id="kill-hi-a">HI</button>
+              <button class="btn btn-kill" id="kill-mid-a">MID</button>
+              <button class="btn btn-kill" id="kill-low-a">LOW</button>
+            </div>
+          </div>
+
+          <!-- ── CENTER: Gains + Faders + VU ── -->
+          <div class="fader-center">
+            <!-- Gain knobs -->
+            <div class="gain-row">
+              <canvas id="knob-gain-a" class="rotary-knob" width="36" height="36"></canvas>
+              <span class="gain-label">GAIN</span>
+              <canvas id="knob-gain-b" class="rotary-knob" width="36" height="36"></canvas>
+            </div>
+
+            <!-- Faders + VU meters -->
+            <div class="faders-row">
+              <canvas id="fader-vol-a" class="fader-canvas-v" width="28" height="140"></canvas>
+              <canvas id="vu-a" class="vu-strip" width="18" height="200"></canvas>
+              <canvas id="vu-b" class="vu-strip" width="18" height="200"></canvas>
+              <canvas id="fader-vol-b" class="fader-canvas-v" width="28" height="140"></canvas>
+            </div>
+
+            <!-- PFL buttons -->
+            <div class="pfl-row">
+              <button class="btn btn-pfl" id="pfl-a">🎧</button>
+              <button class="btn btn-pfl" id="pfl-b">🎧</button>
+            </div>
+          </div>
+
+          <!-- ── RIGHT: EQ Deck B ── -->
+          <div class="eq-side">
+            <div class="eq-knob-row">
+              <canvas id="knob-hi-b" class="rotary-knob" width="40" height="40"></canvas>
+              <span class="eq-label">HIGH</span>
+            </div>
+            <div class="eq-knob-row">
+              <canvas id="knob-mid-b" class="rotary-knob" width="40" height="40"></canvas>
+              <span class="eq-label">MID</span>
+            </div>
+            <div class="eq-knob-row">
+              <canvas id="knob-low-b" class="rotary-knob" width="40" height="40"></canvas>
+              <span class="eq-label">LOW</span>
+            </div>
+            <div class="eq-knob-row">
+              <canvas id="knob-filter-b" class="rotary-knob" width="40" height="40"></canvas>
+              <select id="fx-sel-b" class="fx-sel-mini">
+                <option value="none">FILTER</option>
+                <option value="echo">ECHO</option>
+                <option value="reverb">REVERB</option>
+                <option value="flanger">FLANGER</option>
+                <option value="phaser">PHASER</option>
+                <option value="delay">DELAY</option>
+                <option value="bitcrusher">CRUSH</option>
+              </select>
+            </div>
+            <div class="kill-row">
+              <button class="btn btn-kill" id="kill-hi-b">HI</button>
+              <button class="btn btn-kill" id="kill-mid-b">MID</button>
+              <button class="btn btn-kill" id="kill-low-b">LOW</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Crossfader -->
+        <div class="crossfader-area">
+          <span class="cf-label cf-a">A</span>
+          <canvas id="fader-crossfader" class="fader-canvas-h" width="200" height="24"></canvas>
+          <span class="cf-label cf-b">B</span>
+        </div>
+
+        <!-- Master Play (both decks) -->
+        <button class="btn btn-master-play" id="master-play">
+          <span class="master-play-icon" id="master-play-icon">▶▶</span>
+          <span class="master-play-label">PLAY BOTH</span>
+        </button>
+
+        <!-- Auto-DJ -->
+        <div class="auto-dj-panel">
+          <button class="btn btn-auto-dj" id="auto-dj-btn">AUTO DJ</button>
+          <select class="auto-dj-bars" id="auto-dj-bars">
+            <option value="4">4 bars</option>
+            <option value="8">8 bars</option>
+            <option value="16" selected>16 bars</option>
+            <option value="32">32 bars</option>
+          </select>
+        </div>
+
+        <!-- Beat Sync -->
+        <div class="sync-panel">
+          <span class="label">BEAT SYNC</span>
+          <div class="beat-dots">
+            <div class="beat-dot dot-a" id="beat-dot-a"></div>
+            <div class="beat-dot dot-b" id="beat-dot-b"></div>
+          </div>
+          <span class="sync-msg" id="sync-msg">—</span>
+        </div>
+      </section>
+
+      <!-- ==================== DECK B ==================== -->
+      <section class="deck" id="deck-b">
+        <div class="deck-top">
+          <div class="deck-info-row">
+            <div class="deck-indicator di-b">B</div>
+            <img id="artwork-b" class="deck-artwork" src="" alt="" />
+            <div class="track-info">
+              <span class="track-title" id="track-name-b">Cargar pista...</span>
+              <span class="track-artist" id="track-artist-b"></span>
+            </div>
+            <div class="tempo-key-box">
+              <div class="tempo-display">
+                <span class="bpm-val" id="bpm-b">---.-</span>
+                <span class="bpm-unit">BPM</span>
+              </div>
+              <div class="key-display">
+                <button class="key-arrow" id="key-down-b">◀</button>
+                <span class="key-val" id="key-b">--</span>
+                <span class="key-camelot" id="camelot-b"></span>
+                <button class="key-arrow" id="key-up-b">▶</button>
+                <button class="btn-key-match" id="key-match-b" title="Match key to other deck">KEY</button>
+              </div>
+            </div>
+            <div class="time-box">
+              <span class="time-elapsed" id="time-b">0:00</span>
+              <div class="time-divider"></div>
+              <span class="time-remain" id="remain-b">-0:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="waveform-wrap" id="waveform-wrap-b">
+          <canvas id="waveform-b" class="waveform-canvas"></canvas>
+          <div class="playhead" id="playhead-b"></div>
+        </div>
+
+        <div class="deck-controls">
+          <div class="jog-area">
+            <div class="jog-wheel" id="jog-b">
+              <div class="jog-ring"></div>
+              <div class="jog-dot"></div>
+              <div class="jog-center">JOG</div>
+            </div>
+          </div>
+          <div class="transport">
+            <button class="btn btn-load" id="load-b">LOAD</button>
+            <button class="btn btn-cue" id="cue-b">CUE</button>
+            <button class="btn btn-play" id="play-b">
+              <span class="play-icon" id="play-icon-b">▶</span>
+            </button>
+            <button class="btn btn-sync" id="sync-b" title="Beat + Harmonic Sync">SYNC</button>
+          </div>
+          <span class="pad-mode-label" id="pad-mode-b">HOT CUE</span>
+
+          <!-- Loop Panel -->
+          <div class="loop-panel">
+            <div class="loop-top-row">
+              <button class="btn btn-loop-io" id="loop-in-b">IN</button>
+              <button class="btn btn-loop-half" id="loop-half-b">◀</button>
+              <button class="btn btn-loop-toggle" id="loop-toggle-b">
+                <span class="loop-size" id="loop-size-b">4</span>
+              </button>
+              <button class="btn btn-loop-double" id="loop-double-b">▶</button>
+              <button class="btn btn-loop-io" id="loop-out-b">OUT</button>
+            </div>
+            <div class="loop-progress-bar" id="loop-bar-b"><div class="loop-progress-fill" id="loop-fill-b"></div></div>
+            <div class="loop-direct-row">
+              <button class="btn btn-loop-d" data-deck="b" data-beats="0.25">1/4</button>
+              <button class="btn btn-loop-d" data-deck="b" data-beats="0.5">1/2</button>
+              <button class="btn btn-loop-d" data-deck="b" data-beats="1">1</button>
+              <button class="btn btn-loop-d" data-deck="b" data-beats="2">2</button>
+              <button class="btn btn-loop-d" data-deck="b" data-beats="4">4</button>
+              <button class="btn btn-loop-d" data-deck="b" data-beats="8">8</button>
+              <button class="btn btn-loop-d" data-deck="b" data-beats="16">16</button>
+            </div>
+            <button class="btn btn-loop-roll" id="loop-roll-b">ROLL</button>
+          </div>
+          <div class="pitch-area">
+            <span class="label">TEMPO</span>
+            <input type="range" id="pitch-b" class="slider-v" min="-8" max="8" step="0.1" value="0" />
+            <span class="pitch-val" id="pitch-val-b">0.0%</span>
+          </div>
+        </div>
+
+        <!-- (Volume moved to center mixer) -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ==================== BROWSER PANEL ==================== -->
+    <section id="browser-panel" class="browser-panel">
+      <div class="browser-header">
+        <div class="browser-tabs">
+          <button class="browser-tab active" data-tab="local">📁 Local</button>
+          <button class="browser-tab" data-tab="youtube">▶ YouTube</button>
+          <button class="browser-tab" data-tab="soundcloud">☁ SoundCloud</button>
+          <button class="browser-tab" data-tab="spotify">🎵 Spotify</button>
+          <button class="browser-tab" data-tab="stems">🎛 Stems</button>
+        </div>
+        <div class="browser-downloads" id="download-queue"></div>
+        <button class="browser-collapse" id="browser-collapse">▼</button>
+      </div>
+      <div class="browser-content" id="browser-content">
+        <div class="tab-content" id="tab-local"></div>
+        <div class="tab-content" id="tab-youtube" style="display:none"></div>
+        <div class="tab-content" id="tab-soundcloud" style="display:none"></div>
+        <div class="tab-content" id="tab-spotify" style="display:none"></div>
+        <div class="tab-content" id="tab-stems" style="display:none"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

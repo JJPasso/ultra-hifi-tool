@@ -1,0 +1,52 @@
+{
+  "name": "dj-mixer-pro",
+  "version": "1.0.0",
+  "description": "DJ Mixer con waveform por frecuencias estilo Virtual DJ, sincronización de beats y soporte Pioneer DDJ-X2",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "npx @electron/packager . \"DJ Mixer Pro\" --platform=win32 --arch=x64 --out=dist --overwrite --ignore=dist --ignore=node_modules/@electron/packager --ignore=node_modules/electron-builder",
+    "build:dir": "electron-builder --win --dir"
+  },
+  "keywords": [],
+  "author": "DJ Mixer Pro",
+  "license": "ISC",
+  "type": "commonjs",
+  "build": {
+    "appId": "com.djmixerpro.app",
+    "productName": "DJ Mixer Pro",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerHeaderIcon": null
+    }
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.0.0",
+    "electron": "^35.1.2",
+    "electron-builder": "^26.8.1"
+  },
+  "dependencies": {
+    "music-metadata": "^11.12.3"
+  }
+}
